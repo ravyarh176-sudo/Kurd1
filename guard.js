@@ -32,13 +32,31 @@
   document.documentElement.appendChild(overlay);
 
   function showBanScreen(reason, title) {
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    overlay.style.background = '#0A0E17';
     overlay.innerHTML = `
-      <div style="width:56px;height:56px;border-radius:50%;background:rgba(206,17,38,.15);display:flex;align-items:center;justify-content:center;">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#EF4444" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"></line></svg>
+      <style>
+        .kg-card,.kg-card *{box-sizing:border-box}
+        .kg-card{width:290px;max-width:100%;background:#fff;border-radius:.6rem;overflow:hidden;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);font-family:'Vazirmatn','Noto Kufi Arabic',Tahoma,system-ui,sans-serif}
+        .kg-hd{padding:1.1rem .9rem .6rem}
+        .kg-ic{display:flex;margin:0 auto;background:#fee2e2;justify-content:center;align-items:center;width:2.75rem;height:2.75rem;border-radius:9999px}
+        .kg-ic svg{color:#dc2626;width:1.4rem;height:1.4rem}
+        .kg-t{display:block;margin-top:.65rem;color:#111827;font-size:.95rem;font-weight:700;line-height:1.4}
+        .kg-m{margin:.4rem 0 0;color:#4b5563;font-size:.85rem;line-height:1.5;font-weight:500}
+        .kg-r{margin:.35rem 0 0;color:#6b7280;font-size:.8rem;line-height:1.5}
+        .kg-ac{margin:.65rem .9rem .9rem}
+        .kg-btn{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:.5rem .9rem;background:#dc2626;color:#fff;font-family:inherit;font-size:.9rem;font-weight:700;border-radius:.375rem;border:none;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:background-color .2s ease,transform .12s ease}
+        .kg-btn:hover{background:#b91c1c}.kg-btn:active{transform:scale(.98)}
+      </style>
+      <div class="kg-card" dir="rtl">
+        <div class="kg-hd">
+          <div class="kg-ic"><svg aria-hidden="true" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" stroke-linejoin="round" stroke-linecap="round"></path></svg></div>
+          <span class="kg-t">ئاگاداری</span>
+          <p class="kg-m">${esc(title || 'تۆ لەلایەن سەرۆکی وێبسایتەوە دەرکراویت')}</p>
+          ${reason ? `<p class="kg-r">هۆکار: ${esc(reason)}</p>` : ''}
+        </div>
+        <div class="kg-ac"><a class="kg-btn" href="index.html">باشە</a></div>
       </div>
-      <div style="font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:16px;">${title || 'تۆ لەلایەن سەرۆکی وێبسایتەوە دەرکراویت'}</div>
-      ${reason ? `<div style="color:rgba(255,255,255,.65); max-width:320px; line-height:1.8;">هۆکار: ${reason}</div>` : ''}
-      <a href="index.html" style="margin-top:6px; background:#FDBA12; color:#241800; font-weight:700; padding:10px 22px; border-radius:10px; text-decoration:none;">گەڕانەوە</a>
     `;
   }
 
