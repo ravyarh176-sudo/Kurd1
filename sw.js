@@ -175,15 +175,22 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
-  const title = d.title || 'Kurd Technology';
-  e.waitUntil(self.registration.showNotification(title, {
-    body: d.body || 'نامەیەکی نوێت هەیە',
-    icon: d.icon || 'icon-192.png',
-    badge: d.badge || 'icon-192.png',
-    tag: d.tag || 'kf-msg',
-    renotify: true,
-    data: { url: d.url || '/' }
-  }));
+  e.waitUntil((async () => {
+    // ئەگەر ئەپەکە کراوەیە و بینراوە، ئاگاداری نیشان نادرێت (بانەری ناو سایتەکە بەسە)
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (cs.some(c => c.visibilityState === 'visible')) return;
+    const tag = d.tag || 'kf-msg';
+    // هەر کەسێک یەک ئاگاداری: ژمارەی نامەکان کۆ دەکرێتەوە
+    let n = 1;
+    try { const old = await self.registration.getNotifications({ tag }); if (old.length) n = ((old[0].data && old[0].data.count) || 1) + 1; } catch (x) {}
+    await self.registration.showNotification(d.title || 'Kurd Technology', {
+      body: n > 1 ? (n + ' نامەی نوێ — ' + (d.body || '')) : (d.body || 'نامەیەکی نوێت هەیە'),
+      icon: d.icon || 'icon-192.png',
+      badge: d.badge || 'icon-192.png',
+      tag, renotify: true,
+      data: { url: d.url || '/', count: n }
+    });
+  })());
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
